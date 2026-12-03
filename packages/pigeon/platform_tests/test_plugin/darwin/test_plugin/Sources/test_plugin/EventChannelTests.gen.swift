@@ -734,6 +734,10 @@ struct EmptyEvent: PlatformEvent, Hashable, CustomStringConvertible {
 }
 
 private class EventChannelTestsPigeonCodecReader: FlutterStandardReader {
+  nonisolated override init() {
+    super.init()
+  }
+
   nonisolated override init(data: Data) {
     super.init(data: data)
   }
@@ -777,6 +781,10 @@ private class EventChannelTestsPigeonCodecReader: FlutterStandardReader {
 }
 
 private class EventChannelTestsPigeonCodecWriter: FlutterStandardWriter {
+  nonisolated override init() {
+    super.init()
+  }
+
   nonisolated override init(data: NSMutableData) {
     super.init(data: data)
   }

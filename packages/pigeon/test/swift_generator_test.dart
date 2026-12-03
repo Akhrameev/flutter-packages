@@ -2365,4 +2365,63 @@ void main() {
     );
     expect(code, contains('func report(error errorArg: String) throws -> String {'));
   });
+  group('codec reader and writer initializers and strictConcurrency', () {
+    String generateCodec({required bool strictConcurrency}) {
+      final root = Root(
+        apis: <Api>[],
+        classes: <Class>[
+          Class(
+            name: 'Foobar',
+            fields: <NamedType>[
+              NamedType(
+                type: const TypeDeclaration(baseName: 'int', isNullable: true),
+                name: 'field1',
+              ),
+            ],
+          ),
+        ],
+        enums: <Enum>[],
+      );
+      final sink = StringBuffer();
+      const SwiftGenerator().generate(
+        InternalSwiftOptions(swiftOut: '', strictConcurrency: strictConcurrency),
+        root,
+        sink,
+        dartPackageName: DEFAULT_PACKAGE_NAME,
+      );
+      return sink.toString();
+    }
+
+    test('declare a nonisolated init() so default isolation does not apply', () {
+      final String code = generateCodec(strictConcurrency: true);
+
+      // Without it, `-default-isolation MainActor` makes the implicit `init()`
+      // main-actor isolated, conflicting with the nonisolated `init()` it
+      // overrides.
+      expect(
+        code,
+        matches(
+          RegExp(
+            r'class \w+CodecReader: FlutterStandardReader \{\s*'
+            r'nonisolated override init\(\) \{\s*super\.init\(\)\s*\}',
+          ),
+        ),
+      );
+      expect(
+        code,
+        matches(
+          RegExp(
+            r'class \w+CodecWriter: FlutterStandardWriter \{\s*'
+            r'nonisolated override init\(\) \{\s*super\.init\(\)\s*\}',
+          ),
+        ),
+      );
+    });
+
+    test('are unchanged without strictConcurrency', () {
+      final String code = generateCodec(strictConcurrency: false);
+
+      expect(code, isNot(contains('override init()')));
+    });
+  });
 }

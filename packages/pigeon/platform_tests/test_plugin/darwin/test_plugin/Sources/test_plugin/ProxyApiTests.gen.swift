@@ -654,6 +654,10 @@ enum ProxyApiTestEnum: Int, CaseIterable {
 }
 
 private class ProxyApiTestsPigeonCodecReader: FlutterStandardReader {
+  nonisolated override init() {
+    super.init()
+  }
+
   nonisolated override init(data: Data) {
     super.init(data: data)
   }
@@ -673,6 +677,10 @@ private class ProxyApiTestsPigeonCodecReader: FlutterStandardReader {
 }
 
 private class ProxyApiTestsPigeonCodecWriter: FlutterStandardWriter {
+  nonisolated override init() {
+    super.init()
+  }
+
   nonisolated override init(data: NSMutableData) {
     super.init(data: data)
   }

@@ -1100,6 +1100,10 @@ struct TestMessage: Hashable, CustomStringConvertible {
 }
 
 private class CoreTestsPigeonCodecReader: FlutterStandardReader {
+  nonisolated override init() {
+    super.init()
+  }
+
   nonisolated override init(data: Data) {
     super.init(data: data)
   }
@@ -1139,6 +1143,10 @@ private class CoreTestsPigeonCodecReader: FlutterStandardReader {
 }
 
 private class CoreTestsPigeonCodecWriter: FlutterStandardWriter {
+  nonisolated override init() {
+    super.init()
+  }
+
   nonisolated override init(data: NSMutableData) {
     super.init(data: data)
   }

@@ -629,6 +629,13 @@ private class _PigeonFfiCodec {
     indent.write('private class $readerName: FlutterStandardReader ');
     indent.addScoped('{', '}', () {
       if (generatorOptions.strictConcurrency) {
+        // The implicit `init()` would otherwise inherit the module's default
+        // isolation (e.g. `-default-isolation MainActor`) and conflict with the
+        // nonisolated `init()` it overrides.
+        indent.writeScoped('nonisolated override init() {', '}', () {
+          indent.writeln('super.init()');
+        });
+        indent.newln();
         indent.writeScoped('nonisolated override init(data: Data) {', '}', () {
           indent.writeln('super.init(data: data)');
         });
@@ -663,6 +670,10 @@ private class _PigeonFfiCodec {
     indent.write('private class $writerName: FlutterStandardWriter ');
     indent.addScoped('{', '}', () {
       if (generatorOptions.strictConcurrency) {
+        indent.writeScoped('nonisolated override init() {', '}', () {
+          indent.writeln('super.init()');
+        });
+        indent.newln();
         indent.writeScoped('nonisolated override init(data: NSMutableData) {', '}', () {
           indent.writeln('super.init(data: data)');
         });

@@ -272,6 +272,10 @@ struct MessageData: Hashable, CustomStringConvertible {
 }
 
 private class MessagesPigeonCodecReader: FlutterStandardReader {
+  nonisolated override init() {
+    super.init()
+  }
+
   nonisolated override init(data: Data) {
     super.init(data: data)
   }
@@ -293,6 +297,10 @@ private class MessagesPigeonCodecReader: FlutterStandardReader {
 }
 
 private class MessagesPigeonCodecWriter: FlutterStandardWriter {
+  nonisolated override init() {
+    super.init()
+  }
+
   nonisolated override init(data: NSMutableData) {
     super.init(data: data)
   }
