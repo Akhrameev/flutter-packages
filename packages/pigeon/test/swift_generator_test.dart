@@ -1765,7 +1765,7 @@ void main() {
     generator.generate(swiftOptions, root, sink, dartPackageName: DEFAULT_PACKAGE_NAME);
     final code = sink.toString();
     expect(code, contains(': Hashable, CustomStringConvertible'));
-    expect(code, contains('public var description: String {'));
+    expect(code, contains('public nonisolated var description: String {'));
     expect(code, contains(r'return "Foobar(field1: \(String(describing: field1)))"'));
   });
 
@@ -1956,7 +1956,7 @@ void main() {
     });
 
     test(
-      'emits @Sendable func handler on serialBackgroundThread Host API with strictConcurrency',
+      'emits @Sendable nonisolated func handler on serialBackgroundThread Host API with strictConcurrency',
       () {
         final root = Root(
           apis: <Api>[
@@ -1988,7 +1988,7 @@ void main() {
 
         expect(
           sink.toString(),
-          contains('@Sendable func handler(_: Any?, reply: @escaping FlutterReply) {'),
+          contains('@Sendable nonisolated func handler(_: Any?, reply: @escaping FlutterReply) {'),
         );
       },
     );
@@ -2035,6 +2035,7 @@ void main() {
 
       final code = sink.toString();
       expect(code, contains('private struct PigeonInternalSendableReply: @unchecked Sendable {'));
+      expect(code, contains('nonisolated(unsafe) let reply: FlutterReply'));
       expect(
         RegExp(r'let reply = PigeonInternalSendableReply\(reply\)').allMatches(code).length,
         2,

@@ -746,6 +746,13 @@ private class _PigeonFfiCodec {
     }
   }
 
+  bool _isSendableFieldType(TypeDeclaration type) {
+    if (type.typeArguments.isNotEmpty) {
+      return false;
+    }
+    return type.isEnum || const <String>{'bool', 'int', 'double', 'String'}.contains(type.baseName);
+  }
+
   void _writeDataClassSignature(
     Indent indent,
     Class classDefinition, {
@@ -758,7 +765,8 @@ private class _PigeonFfiCodec {
   }) {
     final privateString = private ? 'private ' : '';
     final objcString = useFfi ? '@objc ' : '';
-    final nonisolatedString = nonisolated ? 'nonisolated ' : '';
+    final unsafeNonisolatedString = nonisolated ? 'nonisolated(unsafe) ' : '';
+    final bool isStruct = !(classDefinition.isSwiftClass || useFfi) && !classDefinition.isSealed;
     final bridge = useFfi ? 'Bridge' : '';
     final protocols = <String>[];
     if (useFfi) {
@@ -807,7 +815,10 @@ private class _PigeonFfiCodec {
 
       for (final field in fields) {
         addDocumentationComments(indent, field.documentationComments, _docCommentSpec);
-        indent.write('$nonisolatedString${objcString}var ');
+        final fieldIsolation = isStruct && _isSendableFieldType(field.type)
+            ? ''
+            : unsafeNonisolatedString;
+        indent.write('$fieldIsolation${objcString}var ');
         _writeClassField(
           indent,
           field,
@@ -2435,7 +2446,7 @@ ${nonisolated}static func isNullish(_ value: Any?) -> Bool {
 /// `FlutterReply` isn't annotated as `Sendable`, but Flutter documents that it
 /// can be invoked from any thread.
 private struct $_sendableReplyName: @unchecked Sendable {
-  nonisolated let reply: FlutterReply
+  nonisolated(unsafe) let reply: FlutterReply
 
   nonisolated init(_ reply: @escaping FlutterReply) {
     self.reply = reply

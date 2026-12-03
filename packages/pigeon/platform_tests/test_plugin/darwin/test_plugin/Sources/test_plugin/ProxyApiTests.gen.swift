@@ -64,7 +64,7 @@ private nonisolated func wrapError(_ error: Any) -> [Any?] {
 /// `FlutterReply` isn't annotated as `Sendable`, but Flutter documents that it
 /// can be invoked from any thread.
 private struct PigeonInternalSendableReply: @unchecked Sendable {
-  nonisolated let reply: FlutterReply
+  nonisolated(unsafe) let reply: FlutterReply
 
   nonisolated init(_ reply: @escaping FlutterReply) {
     self.reply = reply
@@ -179,11 +179,11 @@ final class ProxyApiTestsPigeonInstanceManager: @unchecked Sendable {
   private nonisolated static let minHostCreatedIdentifier: Int64 = 65536
 
   private nonisolated let lockQueue = DispatchQueue(label: "ProxyApiTestsPigeonInstanceManager")
-  private nonisolated let identifiers: NSMapTable<AnyObject, NSNumber> = NSMapTable(
+  private nonisolated(unsafe) let identifiers: NSMapTable<AnyObject, NSNumber> = NSMapTable(
     keyOptions: [.weakMemory, .objectPointerPersonality], valueOptions: .strongMemory)
-  private nonisolated let weakInstances: NSMapTable<NSNumber, AnyObject> = NSMapTable(
+  private nonisolated(unsafe) let weakInstances: NSMapTable<NSNumber, AnyObject> = NSMapTable(
     keyOptions: .strongMemory, valueOptions: [.weakMemory, .objectPointerPersonality])
-  private nonisolated let strongInstances: NSMapTable<NSNumber, AnyObject> = NSMapTable(
+  private nonisolated(unsafe) let strongInstances: NSMapTable<NSNumber, AnyObject> = NSMapTable(
     keyOptions: .strongMemory, valueOptions: [.strongMemory, .objectPointerPersonality])
   private nonisolated let finalizerDelegate: ProxyApiTestsPigeonInternalFinalizerDelegate
   private nonisolated(unsafe) var nextIdentifier: Int64 = minHostCreatedIdentifier

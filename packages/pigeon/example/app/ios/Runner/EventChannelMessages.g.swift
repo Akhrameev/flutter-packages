@@ -150,7 +150,7 @@ protocol PlatformEvent {
 
 /// Generated class from Pigeon that represents data sent in messages.
 struct IntEvent: PlatformEvent, Hashable, CustomStringConvertible {
-  nonisolated var data: Int64
+  var data: Int64
 
   // swift-format-ignore: AlwaysUseLowerCamelCase
   nonisolated static func fromList(_ pigeonVar_list: [Any?]) -> IntEvent? {
@@ -184,7 +184,7 @@ struct IntEvent: PlatformEvent, Hashable, CustomStringConvertible {
 
 /// Generated class from Pigeon that represents data sent in messages.
 struct StringEvent: PlatformEvent, Hashable, CustomStringConvertible {
-  nonisolated var data: String
+  var data: String
 
   // swift-format-ignore: AlwaysUseLowerCamelCase
   nonisolated static func fromList(_ pigeonVar_list: [Any?]) -> StringEvent? {
