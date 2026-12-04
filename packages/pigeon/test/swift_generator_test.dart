@@ -2424,4 +2424,21 @@ void main() {
       expect(code, isNot(contains('override init()')));
     });
   });
+
+  test('FFI number wrapper preserves nonisolated Foundation operations', () {
+    final sink = StringBuffer();
+    const SwiftGenerator().generate(
+      const InternalSwiftOptions(swiftOut: '', useFfi: true),
+      Root(apis: <Api>[], classes: <Class>[], enums: <Enum>[]),
+      sink,
+      dartPackageName: DEFAULT_PACKAGE_NAME,
+    );
+    final code = sink.toString();
+    expect(code, contains('@objc nonisolated required init('));
+    expect(code, contains('nonisolated func copy(with zone: NSZone? = nil) -> Any'));
+    expect(code, contains('nonisolated override func isEqual(_ object: Any?) -> Bool'));
+    expect(code, contains('nonisolated override var hash: Int'));
+    expect(code, contains('@objc nonisolated(unsafe) var number: NSNumber'));
+    expect(code, contains('@objc nonisolated(unsafe) var type: Int'));
+  });
 }

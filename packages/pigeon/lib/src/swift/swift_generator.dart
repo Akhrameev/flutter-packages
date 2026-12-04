@@ -2026,6 +2026,21 @@ if (wrapped == nil) {
             indent.writeln('unowned ${nonisolated}let pigeonRegistrar: $registrarName');
             indent.newln();
 
+            // Swift still synthesizes unavailable overrides for the superclass
+            // initializers. Declare their isolation explicitly so a module's
+            // default MainActor isolation cannot change the override contract.
+            if (generatorOptions.strictConcurrency) {
+              for (final signature in <String>['init()', 'init(data: Data)']) {
+                indent.writeln(
+                  '@available(*, unavailable, message: "Use init(data:pigeonRegistrar:)")',
+                );
+                indent.writeScoped('nonisolated override $signature {', '}', () {
+                  indent.writeln('fatalError("A pigeonRegistrar is required")');
+                });
+                indent.newln();
+              }
+            }
+
             indent.writeScoped(
               '${nonisolated}init(data: Data, pigeonRegistrar: $registrarName) {',
               '}',
@@ -2065,6 +2080,18 @@ if (wrapped == nil) {
           () {
             indent.writeln('unowned ${nonisolated}let pigeonRegistrar: $registrarName');
             indent.newln();
+
+            if (generatorOptions.strictConcurrency) {
+              for (final signature in <String>['init()', 'init(data: NSMutableData)']) {
+                indent.writeln(
+                  '@available(*, unavailable, message: "Use init(data:pigeonRegistrar:)")',
+                );
+                indent.writeScoped('nonisolated override $signature {', '}', () {
+                  indent.writeln('fatalError("A pigeonRegistrar is required")');
+                });
+                indent.newln();
+              }
+            }
 
             indent.writeScoped(
               '${nonisolated}init(data: NSMutableData, pigeonRegistrar: $registrarName) {',
@@ -2186,6 +2213,14 @@ if (wrapped == nil) {
           },
         );
         indent.newln();
+
+        if (generatorOptions.strictConcurrency) {
+          indent.writeln('@available(*, unavailable, message: "Use init(pigeonRegistrar:)")');
+          indent.writeScoped('nonisolated override init() {', '}', () {
+            indent.writeln('fatalError("A pigeonRegistrar is required")');
+          });
+          indent.newln();
+        }
 
         indent.format('''
           ${nonisolated}init(pigeonRegistrar: $registrarName) {
@@ -2627,7 +2662,7 @@ ${nonisolated}static func deepHash(value: Any?, hasher: inout Hasher) {
       '@objc class ${_classNamePrefix}NumberWrapper: NSObject, NSCopying {',
       '}',
       () {
-        indent.writeScoped('@objc required init(', ')', () {
+        indent.writeScoped('@objc nonisolated required init(', ')', () {
           indent.writeln('number: NSNumber,');
           indent.writeln('type: Int,');
         }, addTrailingNewline: false);
@@ -2635,25 +2670,25 @@ ${nonisolated}static func deepHash(value: Any?, hasher: inout Hasher) {
           indent.writeln('self.number = number');
           indent.writeln('self.type = type');
         });
-        indent.writeScoped('func copy(with zone: NSZone? = nil) -> Any {', '}', () {
+        indent.writeScoped('nonisolated func copy(with zone: NSZone? = nil) -> Any {', '}', () {
           indent.writeln('return Self(number: number, type: type)');
         });
 
-        indent.writeln('@objc var number: NSNumber');
-        indent.writeln('@objc var type: Int');
+        indent.writeln('@objc nonisolated(unsafe) var number: NSNumber');
+        indent.writeln('@objc nonisolated(unsafe) var type: Int');
         indent.format('''
-          static func == (lhs: ${_classNamePrefix}NumberWrapper, rhs: ${_classNamePrefix}NumberWrapper) -> Bool {
+          nonisolated static func == (lhs: ${_classNamePrefix}NumberWrapper, rhs: ${_classNamePrefix}NumberWrapper) -> Bool {
             return lhs.number == rhs.number && lhs.type == rhs.type
           }
             
-          override func isEqual(_ object: Any?) -> Bool {
+          nonisolated override func isEqual(_ object: Any?) -> Bool {
             guard let other = object as? ${_classNamePrefix}NumberWrapper else {
               return false
             }
             return self == other
           }
           
-          override var hash: Int {
+          nonisolated override var hash: Int {
             return number.hashValue ^ type.hashValue
           }
     ''');

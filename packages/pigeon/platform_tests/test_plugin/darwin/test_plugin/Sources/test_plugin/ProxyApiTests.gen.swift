@@ -518,6 +518,16 @@ private class ProxyApiTestsPigeonInternalProxyApiCodecReaderWriter: FlutterStand
   private class ProxyApiTestsPigeonInternalProxyApiCodecReader: ProxyApiTestsPigeonCodecReader {
     unowned nonisolated let pigeonRegistrar: ProxyApiTestsPigeonProxyApiRegistrar
 
+    @available(*, unavailable, message: "Use init(data:pigeonRegistrar:)")
+    nonisolated override init() {
+      fatalError("A pigeonRegistrar is required")
+    }
+
+    @available(*, unavailable, message: "Use init(data:pigeonRegistrar:)")
+    nonisolated override init(data: Data) {
+      fatalError("A pigeonRegistrar is required")
+    }
+
     nonisolated init(data: Data, pigeonRegistrar: ProxyApiTestsPigeonProxyApiRegistrar) {
       self.pigeonRegistrar = pigeonRegistrar
       super.init(data: data)
@@ -541,6 +551,16 @@ private class ProxyApiTestsPigeonInternalProxyApiCodecReaderWriter: FlutterStand
 
   private class ProxyApiTestsPigeonInternalProxyApiCodecWriter: ProxyApiTestsPigeonCodecWriter {
     unowned nonisolated let pigeonRegistrar: ProxyApiTestsPigeonProxyApiRegistrar
+
+    @available(*, unavailable, message: "Use init(data:pigeonRegistrar:)")
+    nonisolated override init() {
+      fatalError("A pigeonRegistrar is required")
+    }
+
+    @available(*, unavailable, message: "Use init(data:pigeonRegistrar:)")
+    nonisolated override init(data: NSMutableData) {
+      fatalError("A pigeonRegistrar is required")
+    }
 
     nonisolated init(data: NSMutableData, pigeonRegistrar: ProxyApiTestsPigeonProxyApiRegistrar) {
       self.pigeonRegistrar = pigeonRegistrar
@@ -630,6 +650,11 @@ private class ProxyApiTestsPigeonInternalProxyApiCodecReaderWriter: FlutterStand
       }
 
     }
+  }
+
+  @available(*, unavailable, message: "Use init(pigeonRegistrar:)")
+  nonisolated override init() {
+    fatalError("A pigeonRegistrar is required")
   }
 
   nonisolated init(pigeonRegistrar: ProxyApiTestsPigeonProxyApiRegistrar) {

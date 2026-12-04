@@ -1162,6 +1162,29 @@ void main() {
         expect(code, isNot(contains('@Sendable (Any?) -> Void')));
       });
 
+      test('registrar codecs explicitly reject inherited initializers', () {
+        final sink = StringBuffer();
+        const SwiftGenerator().generate(
+          const InternalSwiftOptions(swiftOut: ''),
+          rootWithAsyncHostMethod(),
+          sink,
+          dartPackageName: DEFAULT_PACKAGE_NAME,
+        );
+        final code = sink.toString();
+        for (final signature in <String>[
+          'init()',
+          'init(data: Data)',
+          'init(data: NSMutableData)',
+        ]) {
+          expect(code, contains('nonisolated override $signature'));
+        }
+        expect(code, contains('@available(*, unavailable, message: "Use init(pigeonRegistrar:)")'));
+        expect(
+          code,
+          contains('@available(*, unavailable, message: "Use init(data:pigeonRegistrar:)")'),
+        );
+      });
+
       test('stores non-Sendable state with nonisolated(unsafe) under strictConcurrency', () {
         final sink = StringBuffer();
         const generator = SwiftGenerator();
