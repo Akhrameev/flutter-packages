@@ -2441,4 +2441,47 @@ void main() {
     expect(code, contains('@objc nonisolated(unsafe) var number: NSNumber'));
     expect(code, contains('@objc nonisolated(unsafe) var type: Int'));
   });
+
+  test('FFI argument and parameter lists compile without trailing commas', () {
+    final sink = StringBuffer();
+    const SwiftGenerator().generate(
+      const InternalSwiftOptions(swiftOut: '', useFfi: true),
+      Root(
+        apis: <Api>[],
+        classes: <Class>[
+          Class(name: 'Empty', fields: <NamedType>[]),
+          Class(
+            name: 'Single',
+            fields: <NamedType>[
+              NamedType(
+                name: 'value',
+                type: const TypeDeclaration(baseName: 'int', isNullable: false),
+              ),
+            ],
+          ),
+          Class(
+            name: 'Pair',
+            fields: <NamedType>[
+              NamedType(
+                name: 'first',
+                type: const TypeDeclaration(baseName: 'int', isNullable: false),
+              ),
+              NamedType(
+                name: 'second',
+                type: const TypeDeclaration(baseName: 'String', isNullable: true),
+              ),
+            ],
+          ),
+        ],
+        enums: <Enum>[],
+      ),
+      sink,
+      dartPackageName: DEFAULT_PACKAGE_NAME,
+    );
+    final code = sink.toString();
+    expect(code, isNot(matches(RegExp(r',\s*\)'))));
+    expect(code, contains('value: value'));
+    expect(code, contains('first: first,'));
+    expect(code, contains('second: second as String?'));
+  });
 }

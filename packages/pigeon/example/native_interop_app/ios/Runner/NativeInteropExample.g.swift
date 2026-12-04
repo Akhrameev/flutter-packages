@@ -30,7 +30,7 @@ import Foundation
 @objc class NativeInteropExampleNumberWrapper: NSObject, NSCopying {
   @objc nonisolated required init(
     number: NSNumber,
-    type: Int,
+    type: Int
   ) {
     self.number = number
     self.type = type
@@ -42,9 +42,7 @@ import Foundation
   @objc nonisolated(unsafe) var type: Int
   nonisolated static func == (
     lhs: NativeInteropExampleNumberWrapper, rhs: NativeInteropExampleNumberWrapper
-  )
-    -> Bool
-  {
+  ) -> Bool {
     return lhs.number == rhs.number && lhs.type == rhs.type
   }
 

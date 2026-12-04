@@ -1029,19 +1029,21 @@ if (wrapped == nil) {
             },
           );
           indent.writeScoped('return ${classDefinition.name}Bridge(', ')', () {
-            for (final NamedType field in classDefinition.fields) {
-              indent.writeln(
-                '${field.name}: ${_varToObjc('${varNamePrefix}Class!.${field.name}', field.type)},',
-              );
-            }
+            enumerate(classDefinition.fields, (int index, NamedType field) {
+              final argument =
+                  '${field.name}: ${_varToObjc('${varNamePrefix}Class!.${field.name}', field.type)}';
+              final separator = index == classDefinition.fields.length - 1 ? '' : ',';
+              indent.writeln('$argument$separator');
+            });
           });
         },
       );
       indent.writeScoped('func toSwift() -> ${classDefinition.name} {', '}', () {
         indent.writeScoped('return ${classDefinition.name} (', ')', () {
-          for (final NamedType field in classDefinition.fields) {
-            indent.writeln('${field.name}: ${_varToSwift(field.name, field.type)},');
-          }
+          enumerate(classDefinition.fields, (int index, NamedType field) {
+            final separator = index == classDefinition.fields.length - 1 ? '' : ',';
+            indent.writeln('${field.name}: ${_varToSwift(field.name, field.type)}$separator');
+          });
         });
       });
     });
@@ -2664,7 +2666,7 @@ ${nonisolated}static func deepHash(value: Any?, hasher: inout Hasher) {
       () {
         indent.writeScoped('@objc nonisolated required init(', ')', () {
           indent.writeln('number: NSNumber,');
-          indent.writeln('type: Int,');
+          indent.writeln('type: Int');
         }, addTrailingNewline: false);
         indent.writeScoped('{', '}', () {
           indent.writeln('self.number = number');
